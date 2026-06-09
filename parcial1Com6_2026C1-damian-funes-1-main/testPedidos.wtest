@@ -1,0 +1,75 @@
+import pedido.*
+import productosYSusTamanos.*
+
+describe "tests del pedido" {
+
+	fixture {
+		hamburguesa.tamanio(chica)
+		ensalada.tamanio(chica)
+		papas.tamanio(chica)
+		gaseosa.tamanio(chica)
+		agua.tamanio(chica)
+		pedido.limpiar()
+	}
+
+	test "agregar productos al pedido" {
+		pedido.agregar(hamburguesa)
+		pedido.agregar(papas)
+		assert.equals(2, pedido.cantidadProductos())
+	}
+
+	test "precio total con una hamburguesa chica" {
+		pedido.agregar(hamburguesa)
+		assert.equals(5000, pedido.precioTotal())
+	}
+
+	test "precio total con varios productos" {
+		pedido.agregar(hamburguesa)
+		pedido.agregar(papas)
+		pedido.agregar(gaseosa)
+		assert.equals(10000, pedido.precioTotal())
+	}
+
+	test "calorias totales" {
+		pedido.agregar(hamburguesa)
+		pedido.agregar(papas)
+		assert.equals(820, pedido.caloriasTotales())
+	}
+
+	test "tiene muchas calorias cuando hay hamburguesa" {
+		pedido.agregar(hamburguesa)
+		assert.that(pedido.tieneMuchasCalorias())
+	}
+
+	test "no tiene muchas calorias con agua y gaseosa" {
+		pedido.agregar(agua)
+		pedido.agregar(gaseosa)
+		assert.notThat(pedido.tieneMuchasCalorias())
+	}
+
+	test "precio de hamburguesa mediana" {
+		hamburguesa.tamanio(mediana)
+		assert.equals(7500, hamburguesa.precio())
+	}
+
+	test "precio de hamburguesa grande" {
+		hamburguesa.tamanio(grande)
+		assert.equals(10000, hamburguesa.precio())
+	}
+
+	test "productos veganos" {
+		pedido.agregar(hamburguesa)
+		pedido.agregar(ensalada)
+		pedido.agregar(agua)
+		assert.equals(2, pedido.productosVeganos().size())
+	}
+
+	test "agrandar todo el pedido" {
+		pedido.agregar(hamburguesa)
+		pedido.agregar(papas)
+		pedido.agrandarTodo()
+		assert.equals(10000, hamburguesa.precio())
+		assert.equals(6000, papas.precio())
+	}
+
+}
